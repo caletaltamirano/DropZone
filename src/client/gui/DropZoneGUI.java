@@ -15,10 +15,12 @@ import java.io.IOException;
 import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
+import javax.swing.DefaultListModel;
 import javax.swing.JButton;
 import javax.swing.JFileChooser;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
+import javax.swing.JList;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JPasswordField;
@@ -44,10 +46,19 @@ public class DropZoneGUI extends JFrame {
     private JLabel statusLabel;
     private JLabel userLabel;
     private JLabel roomLabel;
+    private JTextArea chatArea;
+    private JTextField chatInput;
+    private DefaultListModel<String> userListModel;
+    private JList<String> userList;
 
     private DefaultTableModel tableModel;
     private JTable fileTable;
     private JTextArea logArea;
+
+    /**
+     * True while a command is waiting for its direct response.
+     */
+    private volatile boolean awaitingResponse = false;
 
     public DropZoneGUI(ClientConnection connection) {
         this.connection = connection;
@@ -66,7 +77,7 @@ public class DropZoneGUI extends JFrame {
     private void buildUI() {
         setTitle("DropZone");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        setSize(760, 660);
+        setSize(1080, 680);
         setLocationRelativeTo(null);
 
         JPanel root = new JPanel(new BorderLayout(0, 0));
@@ -75,6 +86,7 @@ public class DropZoneGUI extends JFrame {
 
         root.add(buildHeader(), BorderLayout.NORTH);
         root.add(buildCenter(), BorderLayout.CENTER);
+        root.add(buildChatPanel(), BorderLayout.EAST);
         root.add(buildLogPanel(), BorderLayout.SOUTH);
 
         setContentPane(root);
@@ -255,6 +267,116 @@ public class DropZoneGUI extends JFrame {
         return scroll;
     }
 
+    /**
+     * Right-side panel: connected users and global chat.
+     */
+    private JPanel buildChatPanel() {
+        JPanel panel = new JPanel(new BorderLayout(0, 10));
+        panel.setBackground(UITheme.BG_DARK);
+        panel.setBorder(BorderFactory.createEmptyBorder(0, 16, 0, 0));
+        panel.setPreferredSize(new Dimension(280, 0));
+
+        // --- Connected users ---
+        userListModel = new DefaultListModel<>();
+        userList = new JList<>(userListModel);
+        userList.setBackground(UITheme.BG_PANEL);
+        userList.setForeground(UITheme.TEXT_PRIMARY);
+        userList.setFont(UITheme.FONT_NORMAL);
+        userList.setFixedCellHeight(26);
+        userList.setBorder(BorderFactory.createEmptyBorder(4, 8, 4, 8));
+
+        JScrollPane userScroll = new JScrollPane(userList);
+        userScroll.setBorder(BorderFactory.createLineBorder(UITheme.BORDER, 1, true));
+        userScroll.getViewport().setBackground(UITheme.BG_PANEL);
+        userScroll.setPreferredSize(new Dimension(280, 150));
+
+        JPanel usersBox = new JPanel(new BorderLayout(0, 6));
+        usersBox.setBackground(UITheme.BG_DARK);
+        usersBox.add(sectionLabel("Conectados"), BorderLayout.NORTH);
+        usersBox.add(userScroll, BorderLayout.CENTER);
+
+        // --- Chat area ---
+        chatArea = new JTextArea();
+        chatArea.setEditable(false);
+        chatArea.setLineWrap(true);
+        chatArea.setWrapStyleWord(true);
+        chatArea.setFont(UITheme.FONT_NORMAL);
+        chatArea.setBackground(UITheme.BG_PANEL);
+        chatArea.setForeground(UITheme.TEXT_PRIMARY);
+        chatArea.setBorder(BorderFactory.createEmptyBorder(8, 10, 8, 10));
+
+        JScrollPane chatScroll = new JScrollPane(chatArea);
+        chatScroll.setBorder(BorderFactory.createLineBorder(UITheme.BORDER, 1, true));
+        chatScroll.getViewport().setBackground(UITheme.BG_PANEL);
+
+        // --- Chat input ---
+        chatInput = new JTextField();
+        chatInput.setFont(UITheme.FONT_NORMAL);
+        chatInput.setBackground(UITheme.BG_ELEVATED);
+        chatInput.setForeground(UITheme.TEXT_PRIMARY);
+        chatInput.setCaretColor(UITheme.TEXT_PRIMARY);
+        chatInput.setBorder(BorderFactory.createEmptyBorder(8, 10, 8, 10));
+        chatInput.addActionListener(e -> sendChat());  // Enter sends
+
+        JButton sendBtn = UITheme.button("Enviar", true);
+        sendBtn.addActionListener(e -> sendChat());
+
+        JPanel inputRow = new JPanel(new BorderLayout(6, 0));
+        inputRow.setBackground(UITheme.BG_DARK);
+        inputRow.add(chatInput, BorderLayout.CENTER);
+        inputRow.add(sendBtn, BorderLayout.EAST);
+
+        JPanel chatBox = new JPanel(new BorderLayout(0, 6));
+        chatBox.setBackground(UITheme.BG_DARK);
+        chatBox.add(sectionLabel("Chat global"), BorderLayout.NORTH);
+        chatBox.add(chatScroll, BorderLayout.CENTER);
+        chatBox.add(inputRow, BorderLayout.SOUTH);
+
+        panel.add(usersBox, BorderLayout.NORTH);
+        panel.add(chatBox, BorderLayout.CENTER);
+        return panel;
+    }
+
+    /**
+     * Small section title used in the side panel.
+     */
+    private JLabel sectionLabel(String text) {
+        JLabel label = new JLabel(text);
+        label.setFont(UITheme.FONT_BOLD);
+        label.setForeground(UITheme.ACCENT);
+        return label;
+    }
+
+    /**
+     * Sends the text in the chat input to all connected users.
+     */
+    private void sendChat() {
+        String text = chatInput.getText().trim();
+        if (text.isEmpty()) {
+            return;
+        }
+        connection.sendCommand(Protocol.CHAT + Protocol.SEP + text);
+        chatInput.setText("");
+    }
+
+    /**
+     * Sends a command and waits for its direct response, pausing the async
+     * listener so it does not steal the reply.
+     *
+     * @param command the full command string to send
+     * @return the server response, or null on timeout
+     */
+    private String sendAndWait(String command) {
+        awaitingResponse = true;
+        try {
+            connection.clearQueue();
+            connection.sendCommand(command);
+            return connection.receiveResponse();
+        } finally {
+            awaitingResponse = false;
+        }
+    }
+
     // ============ ACTIONS ============
     private void doLogin() {
         JTextField nameField = new JTextField();
@@ -266,14 +388,16 @@ public class DropZoneGUI extends JFrame {
         if (option == JOptionPane.OK_OPTION) {
             String name = nameField.getText().trim();
             String pass = new String(passField.getPassword()).trim();
-            connection.clearQueue();
-            connection.sendCommand(
+
+            String response = sendAndWait(
                     Protocol.LOGIN + Protocol.SEP + name + Protocol.SEP + pass);
-            String response = connection.receiveResponse();
             log("[Login] " + response);
+
             if (response != null && response.startsWith(Protocol.OK)) {
                 userLabel.setText("Usuario: " + name);
                 userLabel.setForeground(UITheme.TEXT_PRIMARY);
+                // Just send; the async listener will pick up the USER_LIST broadcast
+                connection.sendCommand(Protocol.LIST_USERS);
             }
         }
     }
@@ -288,19 +412,18 @@ public class DropZoneGUI extends JFrame {
         if (option == JOptionPane.OK_OPTION) {
             String name = nameField.getText().trim();
             String pass = new String(passField.getPassword()).trim();
-            connection.clearQueue();
-            connection.sendCommand(
+
+            String response = sendAndWait(
                     Protocol.REGISTER + Protocol.SEP + name + Protocol.SEP + pass);
-            log("[Registro] " + connection.receiveResponse());
+            log("[Registro] " + response);
         }
     }
 
     private void doCreateRoom() {
         String name = JOptionPane.showInputDialog(this, "Nombre de la sala:");
         if (name != null && !name.trim().isEmpty()) {
-            connection.clearQueue();
-            connection.sendCommand(Protocol.CREATE_ROOM + Protocol.SEP + name.trim());
-            String response = connection.receiveResponse();
+            String response = sendAndWait(
+                    Protocol.CREATE_ROOM + Protocol.SEP + name.trim());
             log("[Crear sala] " + response);
             extractRoom(response);
         }
@@ -310,9 +433,8 @@ public class DropZoneGUI extends JFrame {
         String id = JOptionPane.showInputDialog(this,
                 "ID o nombre de la sala (ej: general):");
         if (id != null && !id.trim().isEmpty()) {
-            connection.clearQueue();
-            connection.sendCommand(Protocol.JOIN_ROOM + Protocol.SEP + id.trim());
-            String response = connection.receiveResponse();
+            String response = sendAndWait(
+                    Protocol.JOIN_ROOM + Protocol.SEP + id.trim());
             log("[Unirse] " + response);
             extractRoom(response);
         }
@@ -338,6 +460,8 @@ public class DropZoneGUI extends JFrame {
         File file = chooser.getSelectedFile();
         String path = file.getAbsolutePath();
 
+        // Pause the async listener for the whole transfer
+        awaitingResponse = true;
         try {
             log("[Subida] Calculando checksum de " + file.getName() + "...");
             String checksum = ChecksumUtil.compute(path, ChecksumUtil.MD5);
@@ -356,6 +480,8 @@ public class DropZoneGUI extends JFrame {
             }
         } catch (IOException e) {
             log("[Error] Subida fallida: " + e.getMessage());
+        } finally {
+            awaitingResponse = false;
         }
     }
 
@@ -372,22 +498,24 @@ public class DropZoneGUI extends JFrame {
             }
         }
 
-        connection.clearQueue();
-        connection.sendCommand(Protocol.DOWNLOAD_FILE + Protocol.SEP + fileId);
-        String response = connection.receiveResponse();
-
-        if (response == null || !response.startsWith(Protocol.READY)) {
-            log("[Descarga] Respuesta inesperada: " + response);
-            return;
-        }
-
-        String[] meta = response.split("\\" + Protocol.SEP);
-        String fileName = meta[1];
-        long fileSize = Long.parseLong(meta[2]);
-        String checksum = meta[3];
-        String destPath = DOWNLOAD_DIR + File.separator + fileName;
-
+        // Pause the async listener for the whole transfer
+        awaitingResponse = true;
         try {
+            connection.clearQueue();
+            connection.sendCommand(Protocol.DOWNLOAD_FILE + Protocol.SEP + fileId);
+            String response = connection.receiveResponse();
+
+            if (response == null || !response.startsWith(Protocol.READY)) {
+                log("[Descarga] Respuesta inesperada: " + response);
+                return;
+            }
+
+            String[] meta = response.split("\\" + Protocol.SEP);
+            String fileName = meta[1];
+            long fileSize = Long.parseLong(meta[2]);
+            String checksum = meta[3];
+            String destPath = DOWNLOAD_DIR + File.separator + fileName;
+
             log("[Descarga] Descargando " + fileName + "...");
             FileTransferUtil.LineReader reader = () -> connection.receiveResponse(30);
             FileTransferUtil.receiveFile(reader, destPath, fileSize, "download");
@@ -400,13 +528,13 @@ public class DropZoneGUI extends JFrame {
             }
         } catch (IOException e) {
             log("[Error] Descarga fallida: " + e.getMessage());
+        } finally {
+            awaitingResponse = false;
         }
     }
 
     private void doListFiles(String command) {
-        connection.clearQueue();
-        connection.sendCommand(command);
-        String response = connection.receiveResponse();
+        String response = sendAndWait(command);
 
         if (response == null) {
             log("[Error] Sin respuesta del servidor.");
@@ -440,19 +568,58 @@ public class DropZoneGUI extends JFrame {
     private void startNotificationListener() {
         Thread notifier = new Thread(() -> {
             while (connection.isConnected()) {
-                String msg = connection.pollNotification();
-                if (msg != null && msg.startsWith(Protocol.NOTIFICATION)) {
-                    String text = msg.substring(msg.indexOf(Protocol.SEP) + 1);
-                    SwingUtilities.invokeLater(() -> log("🔔 [Notificación] " + text));
+                // Pause while a command is waiting for its direct response
+                if (!awaitingResponse) {
+                    String msg = connection.pollNotification();
+                    if (msg != null) {
+                        handleAsyncMessage(msg);
+                    }
                 }
                 try {
-                    Thread.sleep(200);
+                    Thread.sleep(150);
                 } catch (InterruptedException ignored) {
                 }
             }
         });
         notifier.setDaemon(true);
         notifier.start();
+    }
+
+    /**
+     * Routes an asynchronous server message to the right place: notification
+     * log, chat area, or connected-users list.
+     *
+     * @param msg the raw message including its protocol prefix
+     */
+    private void handleAsyncMessage(String msg) {
+        if (msg.startsWith(Protocol.CHAT_MSG)) {
+            // Format: CHAT_MSG|sender|text
+            String[] parts = msg.split("\\" + Protocol.SEP, 3);
+            if (parts.length >= 3) {
+                String sender = parts[1];
+                String text = parts[2];
+                SwingUtilities.invokeLater(() -> {
+                    chatArea.append(sender + ": " + text + "\n");
+                    chatArea.setCaretPosition(chatArea.getDocument().getLength());
+                });
+            }
+        } else if (msg.startsWith(Protocol.USER_LIST)) {
+            // Format: USER_LIST|user1,user2,user3,
+            String payload = msg.substring(msg.indexOf(Protocol.SEP) + 1);
+            SwingUtilities.invokeLater(() -> {
+                userListModel.clear();
+                if (!payload.trim().isEmpty()) {
+                    for (String u : payload.split(",")) {
+                        if (!u.trim().isEmpty()) {
+                            userListModel.addElement("● " + u.trim());
+                        }
+                    }
+                }
+            });
+        } else if (msg.startsWith(Protocol.NOTIFICATION)) {
+            String text = msg.substring(msg.indexOf(Protocol.SEP) + 1);
+            SwingUtilities.invokeLater(() -> log("🔔 [Notificación] " + text));
+        }
     }
 
     private void log(String message) {

@@ -24,9 +24,14 @@ public class LoginCommand implements CommandHandler {
 
         if (result.isSuccess()) {
             context.getSession().setUser(result.getData());
+
+            // 1. Send the OK response FIRST so the client reads it as the login reply
             context.sendMessage(Protocol.OK + Protocol.SEP
                     + "Bienvenido, " + result.getData().getName()
                     + " (" + result.getData().getRole() + ")");
+
+            // 2. Then register the user and broadcast the updated list
+            NotificationCenter.getInstance().userConnected(result.getData().getName());
         } else {
             context.sendMessage(Protocol.ERROR + Protocol.SEP + result.getMessage());
         }

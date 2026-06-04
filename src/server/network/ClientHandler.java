@@ -82,11 +82,14 @@ public class ClientHandler implements Runnable, Observer {
     }
 
     /**
-     * Observer callback. Forwards a server event to this client.
+     * Observer callback. Forwards a server event to this client. The message
+     * already includes its protocol prefix, so it is sent as-is.
+     *
+     * @param event the full message including its protocol prefix
      */
     @Override
     public void update(String event) {
-        sendMessage(Protocol.NOTIFICATION + Protocol.SEP + event);
+        sendMessage(event);
     }
 
     public void sendMessage(String message) {
@@ -143,6 +146,13 @@ public class ClientHandler implements Runnable, Observer {
     private void close() {
         active = false;
         NotificationCenter.getInstance().removeObserver(this);
+
+        // Mark the user as disconnected if they were logged in
+        if (session.isAuthenticated()) {
+            NotificationCenter.getInstance()
+                    .userDisconnected(session.getUser().getName());
+        }
+
         try {
             if (input != null) {
                 input.close();

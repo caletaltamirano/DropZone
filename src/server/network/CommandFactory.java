@@ -49,6 +49,8 @@ public class CommandFactory {
         handlers.put(Protocol.LOGOUT, new LogoutCommand());
         handlers.put(Protocol.REGISTER, new RegisterCommand());
         handlers.put(Protocol.LIST_ALL_FILES, new ListAllFilesCommand());
+        handlers.put(Protocol.CHAT, new ChatCommand());
+        handlers.put(Protocol.LIST_USERS, new ListUsersCommand());
     }
 
     /**

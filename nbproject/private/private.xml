@@ -13,7 +13,9 @@
             <file>file:/C:/Users/calet/Documents/NetBeansProjects/DropZone/src/server/repository/RoomRepository.java</file>
             <file>file:/C:/Users/calet/Documents/NetBeansProjects/DropZone/src/server/service/ChecksumStrategy.java</file>
             <file>file:/C:/Users/calet/Documents/NetBeansProjects/DropZone/src/server/network/NotificationCenter.java</file>
+            <file>file:/C:/Users/calet/Documents/NetBeansProjects/DropZone/src/server/network/ListUsersCommand.java</file>
             <file>file:/C:/Users/calet/Documents/NetBeansProjects/DropZone/src/client/network/ClientConnection.java</file>
+            <file>file:/C:/Users/calet/Documents/NetBeansProjects/DropZone/src/server/network/ChatCommand.java</file>
             <file>file:/C:/Users/calet/Documents/NetBeansProjects/DropZone/src/client/ui/ProgressBar.java</file>
             <file>file:/C:/Users/calet/Documents/NetBeansProjects/DropZone/src/server/service/FileService.java</file>
             <file>file:/C:/Users/calet/Documents/NetBeansProjects/DropZone/src/common/util/Protocol.java</file>

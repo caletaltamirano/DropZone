@@ -8,6 +8,7 @@ import common.util.Response;
  * Handles the REGISTER command. Expected format: REGISTER|name|password
  */
 public class RegisterCommand implements CommandHandler {
+    
 
     @Override
     public void handle(String[] parts, ClientHandler context) {

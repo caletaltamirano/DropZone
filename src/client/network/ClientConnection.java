@@ -162,9 +162,18 @@ public class ClientConnection {
      *
      * @return a notification message, or null if none is at the head
      */
+    /**
+     * Retrieves the next message only if it is an asynchronous server message
+     * (notification, chat, or user list). Other messages are left in the queue
+     * for the command-response readers.
+     *
+     * @return an async message, or null if none is at the head
+     */
     public String pollNotification() {
         String head = messageQueue.peek();
-        if (head != null && head.startsWith(Protocol.NOTIFICATION)) {
+        if (head != null && (head.startsWith(Protocol.NOTIFICATION)
+                || head.startsWith(Protocol.CHAT_MSG)
+                || head.startsWith(Protocol.USER_LIST))) {
             return messageQueue.poll();
         }
         return null;

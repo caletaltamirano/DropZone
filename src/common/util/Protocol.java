@@ -15,6 +15,10 @@ public final class Protocol {
     public static final String LOGOUT = "LOGOUT";
     public static final String REGISTER = "REGISTER";
     public static final String LIST_ALL_FILES = "LIST_ALL_FILES";
+    public static final String CHAT = "CHAT";
+    public static final String LIST_USERS = "LIST_USERS";
+    public static final String USER_LIST = "USER_LIST";
+    public static final String CHAT_MSG = "CHAT_MSG";
 
     // Server responses
     public static final String OK = "OK";
