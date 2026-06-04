@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project-private xmlns="http://www.netbeans.org/ns/project-private/1">
+    <editor-bookmarks xmlns="http://www.netbeans.org/ns/editor-bookmarks/2" lastBookmarkId="0"/>
+    <open-files xmlns="http://www.netbeans.org/ns/projectui-open-files/2">
+        <group>
+            <file>file:/C:/Users/calet/Documents/NetBeansProjects/DropZone/src/server/network/UploadCommand.java</file>
+            <file>file:/C:/Users/calet/Documents/NetBeansProjects/DropZone/src/common/util/ChecksumUtil.java</file>
+            <file>file:/C:/Users/calet/Documents/NetBeansProjects/DropZone/src/server/repository/FileRepository.java</file>
+            <file>file:/C:/Users/calet/Documents/NetBeansProjects/DropZone/src/server/service/Sha256ChecksumStrategy.java</file>
+            <file>file:/C:/Users/calet/Documents/NetBeansProjects/DropZone/src/client/gui/GuiClientMain.java</file>
+            <file>file:/C:/Users/calet/Documents/NetBeansProjects/DropZone/src/server/network/Subject.java</file>
+            <file>file:/C:/Users/calet/Documents/NetBeansProjects/DropZone/src/server/service/RoomService.java</file>
+            <file>file:/C:/Users/calet/Documents/NetBeansProjects/DropZone/src/server/repository/RoomRepository.java</file>
+            <file>file:/C:/Users/calet/Documents/NetBeansProjects/DropZone/src/server/service/ChecksumStrategy.java</file>
+            <file>file:/C:/Users/calet/Documents/NetBeansProjects/DropZone/src/server/network/NotificationCenter.java</file>
+            <file>file:/C:/Users/calet/Documents/NetBeansProjects/DropZone/src/client/network/ClientConnection.java</file>
+            <file>file:/C:/Users/calet/Documents/NetBeansProjects/DropZone/src/client/ui/ProgressBar.java</file>
+            <file>file:/C:/Users/calet/Documents/NetBeansProjects/DropZone/src/server/service/FileService.java</file>
+            <file>file:/C:/Users/calet/Documents/NetBeansProjects/DropZone/src/common/util/Protocol.java</file>
+            <file>file:/C:/Users/calet/Documents/NetBeansProjects/DropZone/src/client/gui/DropZoneGUI.java</file>
+            <file>file:/C:/Users/calet/Documents/NetBeansProjects/DropZone/src/common/util/FileTransferUtil.java</file>
+            <file>file:/C:/Users/calet/Documents/NetBeansProjects/DropZone/src/server/network/ServerMain.java</file>
+            <file>file:/C:/Users/calet/Documents/NetBeansProjects/DropZone/src/client/gui/UITheme.java</file>
+            <file>file:/C:/Users/calet/Documents/NetBeansProjects/DropZone/src/server/network/ClientHandler.java</file>
+            <file>file:/C:/Users/calet/Documents/NetBeansProjects/DropZone/src/server/network/JoinRoomCommand.java</file>
+            <file>file:/C:/Users/calet/Documents/NetBeansProjects/DropZone/src/common/model/Usuario.java</file>
+            <file>file:/C:/Users/calet/Documents/NetBeansProjects/DropZone/src/server/repository/UserRepository.java</file>
+            <file>file:/C:/Users/calet/Documents/NetBeansProjects/DropZone/src/server/network/LoginCommand.java</file>
+            <file>file:/C:/Users/calet/Documents/NetBeansProjects/DropZone/src/server/network/CommandHandler.java</file>
+            <file>file:/C:/Users/calet/Documents/NetBeansProjects/DropZone/src/common/model/Sala.java</file>
+            <file>file:/C:/Users/calet/Documents/NetBeansProjects/DropZone/src/server/network/Observer.java</file>
+            <file>file:/C:/Users/calet/Documents/NetBeansProjects/DropZone/src/common/util/Response.java</file>
+            <file>file:/C:/Users/calet/Documents/NetBeansProjects/DropZone/src/server/network/ClientSession.java</file>
+            <file>file:/C:/Users/calet/Documents/NetBeansProjects/DropZone/src/server/network/CommandFactory.java</file>
+            <file>file:/C:/Users/calet/Documents/NetBeansProjects/DropZone/src/server/repository/RepositoryManager.java</file>
+            <file>file:/C:/Users/calet/Documents/NetBeansProjects/DropZone/src/server/service/Md5ChecksumStrategy.java</file>
+            <file>file:/C:/Users/calet/Documents/NetBeansProjects/DropZone/src/server/network/DropZoneServer.java</file>
+            <file>file:/C:/Users/calet/Documents/NetBeansProjects/DropZone/src/server/network/ListFilesCommand.java</file>
+            <file>file:/C:/Users/calet/Documents/NetBeansProjects/DropZone/src/server/service/AuthService.java</file>
+            <file>file:/C:/Users/calet/Documents/NetBeansProjects/DropZone/src/common/model/Archivo.java</file>
+            <file>file:/C:/Users/calet/Documents/NetBeansProjects/DropZone/src/server/network/CreateRoomCommand.java</file>
+            <file>file:/C:/Users/calet/Documents/NetBeansProjects/DropZone/src/server/repository/Repository.java</file>
+            <file>file:/C:/Users/calet/Documents/NetBeansProjects/DropZone/src/server/network/LogoutCommand.java</file>
+            <file>file:/C:/Users/calet/Documents/NetBeansProjects/DropZone/src/server/network/RegisterCommand.java</file>
+            <file>file:/C:/Users/calet/Documents/NetBeansProjects/DropZone/src/server/network/DownloadCommand.java</file>
+            <file>file:/C:/Users/calet/Documents/NetBeansProjects/DropZone/src/server/network/ListAllFilesCommand.java</file>
+        </group>
+    </open-files>
+</project-private>
